@@ -23,6 +23,57 @@ function formatUser(user) {
   };
 }
 
+export async function login(req, res, next) {
+  try {
+    const email = String(req.body.email ?? '').trim().toLowerCase();
+    const password = String(req.body.password ?? '');
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed',
+        errors: {
+          ...(!email ? { email: 'Email is required' } : {}),
+          ...(!password ? { password: 'Password is required' } : {}),
+        },
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password',
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.password);
+    if (!passwordMatches) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password',
+      });
+    }
+
+    const token = createToken(user);
+
+    return res.status(200).json({
+      success: true,
+      token,
+      user: formatUser(user),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getCurrentUser(req, res) {
+  return res.status(200).json({
+    success: true,
+    user: formatUser(req.user),
+  });
+}
+
 export async function register(req, res, next) {
   try {
     const fullName = String(req.body.fullName ?? req.body.name ?? '').trim();
