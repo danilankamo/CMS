@@ -7,7 +7,7 @@ import {
   PHOTO_MAX_SIZE_BYTES,
   TITLE_MAX_LENGTH,
   findBuilding,
-} from '../constants/requestOptions';
+} from '../constants/requestOptions.js';
 
 /** Plain-language field names used in error messages and the error summary. */
 export const REQUEST_FIELD_LABELS = {
@@ -34,7 +34,10 @@ export const requestFormSchema = z
     description: z
       .string()
       .trim()
-      .min(DESCRIPTION_MIN_LENGTH, 'Description is required')
+      .min(
+        DESCRIPTION_MIN_LENGTH,
+        `Description must be at least ${DESCRIPTION_MIN_LENGTH} characters`
+      )
       .max(
         DESCRIPTION_MAX_LENGTH,
         `Description must be ${DESCRIPTION_MAX_LENGTH} characters or fewer`
