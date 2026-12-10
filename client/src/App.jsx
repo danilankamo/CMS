@@ -5,8 +5,10 @@ import { GuestRoute } from './components/GuestRoute';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { Dashboard } from './pages/Dashboard';
+import Home from './pages/Home.jsx';
 import { Login } from './pages/Login';
 import MyRequests from './pages/MyRequests.jsx';
+import NotFound from './pages/NotFound.jsx';
 import { Register } from './pages/Register';
 import RequestPage from './pages/RequestPage.jsx';
 
