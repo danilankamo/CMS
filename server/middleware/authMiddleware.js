@@ -1,42 +1,54 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-export async function protect(req, res, next) {
-  try {
-    const authorization = req.headers.authorization;
+export function createProtectMiddleware({
+  verifyToken = jwt.verify,
+  findUserById = (id) => User.findById(id).select('-password'),
+  getSecret = () => process.env.JWT_SECRET,
+} = {}) {
+  return async function protect(req, res, next) {
+    const authHeader = req.headers?.authorization;
 
-    if (!authorization?.startsWith('Bearer ')) {
+    if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({
         success: false,
-        message: 'Not authorized: missing token',
+        message: 'Not authorized, token missing',
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      throw new Error('JWT_SECRET is not configured');
-    }
-
-    const token = authorization.slice('Bearer '.length).trim();
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id);
-
-    if (!user) {
+    const token = authHeader.slice(7).trim();
+    if (!token) {
       return res.status(401).json({
         success: false,
-        message: 'Not authorized: user no longer exists',
+        message: 'Not authorized, token missing',
       });
     }
 
-    req.user = user;
-    return next();
-  } catch (error) {
-    if (error?.name === 'JsonWebTokenError' || error?.name === 'TokenExpiredError') {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized: invalid or expired token',
-      });
+    const secret = getSecret();
+    if (!secret) {
+      return next(new Error('JWT_SECRET is not configured'));
     }
 
-    return next(error);
-  }
+    try {
+      const decoded = verifyToken(token, secret);
+      const user = await findUserById(decoded.id);
+
+      if (!user) {
+        return res.status(401).json({
+          success: false,
+          message: 'Not authorized, user not found',
+        });
+      }
+
+      req.user = user;
+      return next();
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized, invalid token',
+      });
+    }
+  };
 }
+
+export const protect = createProtectMiddleware();
