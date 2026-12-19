@@ -8,7 +8,7 @@ All frontend code receives the normalized internal shape `{ token, user: { id, n
 
 ## Base URL
 
-Configured via `VITE_API_URL` (for example `http://localhost:5000/api`).
+Configured via `VITE_API_URL` (for example `http://localhost:5001/api`).
 
 ---
 

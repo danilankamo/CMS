@@ -7,9 +7,9 @@
  * services/requests.js, that call `apiRequest`.
  *
  * Base URL: set VITE_API_URL in client/.env (see client/.env.example).
- * The Express server in server/index.js listens on port 5000 by default.
+ * The Express server in server/index.js listens on port 5001 by default.
  */
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5001/api').replace(
   /\/$/,
   '',
 )
