@@ -5,9 +5,9 @@ import { buildCreateRequestPayload, createRequestApi } from './requestApiCore.js
 const formValues = {
   title: 'Broken light',
   description: 'The light in the hallway is not working.',
-  category: 'Electrical',
-  campusArea: 'Main campus',
-  building: 'Block A',
+  category: 'Electrical & Lighting',
+  campusArea: '4 Kilo (CNCS)',
+  building: 'New Building (Graduate & CS)',
   floor: '2',
   room: '204',
   photo: [{ name: 'photo.png' }],
@@ -17,9 +17,9 @@ test('builds the API payload without UI-only fields or the deferred photo', () =
   assert.deepEqual(buildCreateRequestPayload(formValues), {
     title: 'Broken light',
     description: 'The light in the hallway is not working.',
-    category: 'Electrical',
+    category: 'Electrical & Lighting',
     location: {
-      building: 'Block A',
+      building: 'New Building (Graduate & CS)',
       floor: '2',
       room: '204',
     },
@@ -29,7 +29,7 @@ test('builds the API payload without UI-only fields or the deferred photo', () =
 test('omits empty optional location fields', () => {
   assert.deepEqual(
     buildCreateRequestPayload({ ...formValues, floor: '', room: '' }).location,
-    { building: 'Block A' }
+    { building: 'New Building (Graduate & CS)' }
   );
 });
 
