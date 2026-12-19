@@ -121,12 +121,6 @@ export async function login(req, res, next) {
   }
 }
 
-export async function getCurrentUser(req, res, next) {
-  try {
-    const user = await User.findById(req.authUserId);
-    if (!user) return res.status(401).json({ success: false, message: 'Invalid or expired token' });
-    return res.json({ success: true, user: formatUser(user) });
-  } catch (error) {
-    return next(error);
-  }
+export async function getCurrentUser(req, res) {
+  return res.json({ success: true, user: formatUser(req.user) });
 }

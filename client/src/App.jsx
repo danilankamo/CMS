@@ -29,7 +29,13 @@ export default function App() {
         />
 
         <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="new-request" element={<RequestPage />} />
+            <Route path="my-requests" element={<MyRequests />} />
+            <Route path="log-in" element={<Navigate to="/login" replace />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
 
           <Route
             path="/login"
