@@ -5,8 +5,10 @@ import { GuestRoute } from './components/GuestRoute';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { Dashboard } from './pages/Dashboard';
+import Home from './pages/Home.jsx';
 import { Login } from './pages/Login';
 import MyRequests from './pages/MyRequests.jsx';
+import NotFound from './pages/NotFound.jsx';
 import { Register } from './pages/Register';
 import RequestPage from './pages/RequestPage.jsx';
 
@@ -31,10 +33,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
-            <Route path="new-request" element={<RequestPage />} />
-            <Route path="my-requests" element={<MyRequests />} />
             <Route path="log-in" element={<Navigate to="/login" replace />} />
-            <Route path="*" element={<NotFound />} />
           </Route>
 
           <Route
@@ -92,7 +91,7 @@ export default function App() {
             <Route path="/my-requests" element={<MyRequests />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
