@@ -10,7 +10,6 @@ import { FormError } from '../components/ui/FormError';
 import { Input } from '../components/ui/Input';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
-import { getDefaultRouteForRole } from '../utils/roleRoutes';
 import { getPasswordStrength, registerSchema } from '../validation/authSchemas';
 
 const REGISTER_FIELDS = ['name', 'email', 'role', 'universityId', 'password', 'confirmPassword'];
@@ -66,7 +65,7 @@ export function Register() {
 
       const { user } = await registerAccount(payload);
       toast.success(`Account created! Welcome, ${user.name}.`);
-      navigate(getDefaultRouteForRole(user.role), { replace: true });
+      navigate('/new-request', { replace: true });
     } catch (err) {
       const generalMessage = applyServerFormErrors(
         err,
@@ -100,7 +99,7 @@ export function Register() {
           type="text"
           autoComplete="name"
           enterKeyHint="next"
-          placeholder="Abebe Bikila"
+          placeholder="Enter your full name"
           required
           error={errors.name?.message}
           {...register('name')}
@@ -164,9 +163,9 @@ export function Register() {
           label="Student / Staff ID"
           type="text"
           optionalLabel
-          helperText="Your campus ID number (for example UGR/2304/17)."
+          helperText="Your campus-issued ID number, if available."
           enterKeyHint="next"
-          placeholder="UGR/2304/17"
+          placeholder="Enter your campus ID"
           error={errors.universityId?.message}
           {...register('universityId')}
         />

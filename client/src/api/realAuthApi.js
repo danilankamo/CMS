@@ -65,7 +65,7 @@ export const realAuthApi = {
    * @param {{ name: string, email: string, password: string, role?: string, universityId?: string }} payload
    */
   async register({ name, email, password, role, universityId }) {
-    const body = { name, email, password };
+    const body = { fullName: name, email, password };
     if (role) body.role = role;
     if (universityId) body.universityId = universityId;
 

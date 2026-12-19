@@ -107,14 +107,6 @@ export function Dashboard() {
             </div>
             <div className="rounded-xl bg-slate-50 p-4">
               <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Email
-              </dt>
-              <dd className="mt-1 truncate text-sm font-semibold text-slate-900">
-                {user?.email}
-              </dd>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 Account Role
               </dt>
               <dd className="mt-1 text-sm font-semibold capitalize text-slate-900">
@@ -124,16 +116,6 @@ export function Dashboard() {
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/50 p-6 text-sm text-indigo-950">
-          <h2 className="font-semibold text-indigo-900">
-            Sprint 1 Authentication Complete
-          </h2>
-          <p className="mt-1 leading-relaxed text-indigo-800">
-            This is the placeholder view for <span className="font-semibold">{roleInfo.portalTitle}</span>.
-            Upcoming sprints will add maintenance request creation, tracking, and role-specific
-            workflows here.
-          </p>
-        </section>
       </main>
     </div>
   );
