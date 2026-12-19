@@ -4,8 +4,8 @@
  */
 
 export const ROLE_ROUTES = {
-  student: '/dashboard',
-  staff: '/dashboard',
+  student: '/new-request',
+  staff: '/new-request',
   technician: '/technician',
   admin: '/admin',
 };
