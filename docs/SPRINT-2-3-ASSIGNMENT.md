@@ -26,6 +26,22 @@ Each member is assigned approximately **8 hours per sprint**. Backend developers
 | Anwar Ademnur | Frontend request flow | Implement edit and cancel controls on requester request pages. Confirm cancellation, preserve form values after API errors, and verify mobile and desktop behavior. | 8 | Dani |
 | Bilisuma Jabesa | Requirements and test evidence | Update the requirements traceability and user guide. Capture valid and invalid submission screenshots, create Sprint 2 test evidence, and document known defects. | 8 | Dani |
 
+### Sprint 2 priority and dependency order
+
+Lower priority numbers are earlier. Tasks in the same priority can proceed in parallel once their listed dependencies are met. Frontend and documentation work may start against the agreed API contract with mocks while backend work is underway.
+
+| Priority | Task | Owner | Depends on |
+|---|---|---|---|
+| 0 | **S2-01 — Freeze API and photo-storage contract:** decide routes, response/error shape, upload mechanism, and storage approach; share it with the team. | Abel | None |
+| 1 | **S2-02 — Update request schema and storage metadata** for the optional photo. | Hamid | S2-01 |
+| 1 | **S2-03 — Implement requester list and details APIs.** | Beza | S2-01, S2-02 |
+| 1 | **S2-04 — Implement edit and cancel APIs** with ownership and `Submitted`-only checks. | Aklilebrhan | S2-01, S2-02 |
+| 1 | **S2-05 — Implement photo validation and request upload handling.** | Abel | S2-01, S2-02 |
+| 2 | **S2-06 — Build photo, list, and details screens; integrate APIs.** | Dani | S2-01 to start with mocks; S2-03 and S2-05 to integrate |
+| 2 | **S2-07 — Build edit and cancel UI; integrate APIs.** | Anwar | S2-01 to start with mocks; S2-04 to integrate |
+| 3 | **S2-08 — Complete API/UI tests and run the full Sprint 2 test pass.** | Hamid | S2-01 to draft tests; S2-02 to S2-07 to run integration coverage |
+| 3 | **S2-09 — Finish guide, screenshots, test evidence, and known defects.** | Bilisuma | S2-01 to update docs; S2-06 to S2-08 for final evidence |
+
 ### Sprint 2 acceptance checklist
 
 - [ ] A requester can attach one valid JPEG or PNG photo up to 5 MB.
@@ -55,6 +71,22 @@ Each member is assigned approximately **8 hours per sprint**. Backend developers
 | Dani Jafer | Frontend lead, Scrum Master | Build role-based navigation and the administrator/worker dashboards needed for the sprint. Connect login roles to the existing `/admin` and `/technician` routes and facilitate sprint tracking. | 8 | Anwar |
 | Anwar Ademnur | Frontend request and role workflow | Build the administrator screens for worker account actions and request assignment/reassignment/rejection. Build the worker screens for assigned requests and status/progress updates. | 8 | Dani |
 | Bilisuma Jabesa | Requirements and test evidence | Create role-based test scenarios, trace FR5-FR27 to test cases, capture Sprint 3 evidence, and update the user guide and known-defects list. | 8 | Hamid |
+
+### Sprint 3 priority and dependency order
+
+Lower priority numbers are earlier. Tasks in the same priority can proceed in parallel once their listed dependencies are met. UI and tests can be prepared from the agreed contract while endpoint work is underway.
+
+| Priority | Task | Owner | Depends on |
+|---|---|---|---|
+| 0 | **S3-01 — Freeze role, assignment, and status-transition contract:** define permissions, routes, status history, and worker activation behavior. | Abel | None |
+| 1 | **S3-02 — Update worker, assignment, status-history, and note data models.** | Hamid | S3-01 |
+| 1 | **S3-03 — Implement worker creation/deactivation APIs** and block inactive workers from login or assignment. | Abel | S3-01, S3-02 |
+| 1 | **S3-04 — Implement assignment and reassignment APIs** for active workers. | Beza | S3-01, S3-02, S3-03 |
+| 1 | **S3-05 — Implement rejection and worker status/note APIs** with transition validation and history recording. | Aklilebrhan | S3-01, S3-02 |
+| 2 | **S3-06 — Build role navigation and administrator/worker dashboard frame.** | Dani | S3-01 to start with mocks; S3-03 to S3-05 to integrate |
+| 2 | **S3-07 — Build administrator and worker task screens; integrate APIs.** | Anwar | S3-01 to start with mocks; S3-03 to S3-06 to integrate |
+| 3 | **S3-08 — Complete API and role-authorization tests.** | Hamid | S3-01 to draft tests; S3-02 to S3-07 to run integration coverage |
+| 3 | **S3-09 — Finish role-based evidence, guide, and known-defects list.** | Bilisuma | S3-01 to update docs; S3-03 to S3-08 for final evidence |
 
 ### Sprint 3 acceptance checklist
 
