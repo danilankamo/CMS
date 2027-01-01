@@ -5,6 +5,8 @@ import { GuestRoute } from './components/GuestRoute';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
+import AdminTaskPage from './pages/AdminTaskPage.jsx';
+import AdminWorkersPage from './pages/AdminWorkersPage.jsx';
 import { Dashboard } from './pages/Dashboard';
 import EditRequestPage from './pages/EditRequestPage.jsx';
 import Home from './pages/Home.jsx';
@@ -14,7 +16,6 @@ import NotFound from './pages/NotFound.jsx';
 import { Register } from './pages/Register';
 import RequestDetailPage from './pages/RequestDetailPage.jsx';
 import RequestPage from './pages/RequestPage.jsx';
-import TaskPlaceholderPage from './pages/TaskPlaceholderPage.jsx';
 import TechnicianDashboardPage from './pages/TechnicianDashboardPage.jsx';
 
 export default function App() {
@@ -88,27 +89,11 @@ export default function App() {
             <Route path="/admin/requests/:id" element={<RequestDetailPage />} />
             <Route
               path="/admin/assign"
-              element={
-                <TaskPlaceholderPage
-                  title="Assign & Review Requests"
-                  task="S3-07"
-                  description="Administrator assignment, reassignment, and rejection forms (S3-07) will plug in here."
-                  backTo="/admin"
-                  backLabel="Back to all requests"
-                />
-              }
+              element={<AdminTaskPage />}
             />
             <Route
               path="/admin/workers"
-              element={
-                <TaskPlaceholderPage
-                  title="Worker Accounts"
-                  task="S3-07"
-                  description="Administrator maintenance-worker account creation and deactivation controls (S3-07) will plug in here."
-                  backTo="/admin"
-                  backLabel="Back to all requests"
-                />
-              }
+              element={<AdminWorkersPage />}
             />
           </Route>
 

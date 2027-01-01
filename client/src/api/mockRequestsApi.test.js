@@ -99,3 +99,45 @@ test('Sprint 3 admin list returns all requests and worker list returns only assi
   await assert.rejects(api.listAdminRequests(), (err) => err?.response?.status === 403);
   await assert.rejects(api.listWorkerAssignedRequests(), (err) => err?.response?.status === 403);
 });
+
+test('Sprint 3 task actions assign, reject, and advance worker status', async () => {
+  const api = createMockRequestsApi({
+    getScenario: () => 'normal',
+    delayMs: 0,
+    slowDelayMs: 0,
+  });
+
+  const rejected = await api.rejectRequest(
+    '676f1a2b3c4d5e6f7a8b9c14',
+    'Duplicate request already scheduled'
+  );
+  assert.equal(rejected.status, 'Rejected');
+  assert.equal(rejected.rejectionReason, 'Duplicate request already scheduled');
+
+  const taskApi = createMockRequestsApi({
+    getScenario: () => 'normal',
+    delayMs: 0,
+    slowDelayMs: 0,
+  });
+  const assigned = await taskApi.assignRequest(
+    '676f1a2b3c4d5e6f7a8b9c14',
+    'mock-technician-1'
+  );
+  assert.equal(assigned.status, 'Assigned');
+  assert.equal(assigned.assignedWorker.id, 'mock-technician-1');
+
+  const inProgress = await taskApi.updateRequestStatus(
+    assigned.id,
+    'In Progress',
+    'Inspection complete'
+  );
+  assert.equal(inProgress.status, 'In Progress');
+  assert.equal(inProgress.notes.at(-1).text, 'Inspection complete');
+
+  const completed = await taskApi.updateRequestStatus(
+    assigned.id,
+    'Completed',
+    'Repair complete'
+  );
+  assert.equal(completed.status, 'Completed');
+});

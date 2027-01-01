@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import ComingSoon from '../components/ComingSoon.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { CancelRequestDialog } from '../components/request/CancelRequestDialog';
 import { MockModeBanner } from '../components/request/MockModeBanner';
@@ -8,7 +7,7 @@ import { ProtectedRequestPhoto } from '../components/request/ProtectedRequestPho
 import { RequestStatusBadge } from '../components/request/RequestStatusBadge';
 import { Button } from '../components/ui/Button';
 import { FormError } from '../components/ui/FormError';
-import { cancelMyRequest, getMyRequest } from '../api/requestsApi';
+import { cancelMyRequest, getMyRequest, updateRequestStatus } from '../api/requestsApi';
 import { getErrorMessage, getErrorStatus } from '../api/errorUtils';
 import { useAuth } from '../context/AuthContext';
 import { formatDateTime } from '../utils/formatters';
@@ -33,6 +32,9 @@ export default function RequestDetailPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
   const [cancelError, setCancelError] = useState('');
+  const [statusNote, setStatusNote] = useState('');
+  const [statusSaving, setStatusSaving] = useState(false);
+  const [statusError, setStatusError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -81,6 +83,20 @@ export default function RequestDetailPage() {
       setCancelError(getErrorMessage(cancelRequestError));
     } finally {
       setCancelLoading(false);
+    }
+  }
+
+  async function handleStatusUpdate(nextStatus) {
+    setStatusSaving(true);
+    setStatusError('');
+    try {
+      const updated = await updateRequestStatus(id, nextStatus, statusNote);
+      setRequest(updated);
+      setStatusNote('');
+    } catch (saveError) {
+      setStatusError(getErrorMessage(saveError));
+    } finally {
+      setStatusSaving(false);
     }
   }
 
@@ -287,16 +303,62 @@ export default function RequestDetailPage() {
         </section>
 
         {isAdmin && (
-          <ComingSoon task="S3-07">
-            Administrator assignment, reassignment, and rejection controls will appear here.
-          </ComingSoon>
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div>
+              <h2 className="text-base font-bold text-ink">Administrator actions</h2>
+              <p className="mt-1 text-sm text-muted">
+                Assign or reassign this request, or reject it with a reason.
+              </p>
+            </div>
+            <Link to="/admin/assign" className="btn-primary">
+              Open assignment screen
+            </Link>
+          </section>
         )}
 
         {isTechnician && (
-          <ComingSoon task="S3-07">
-            Worker status updates (Assigned &rarr; In Progress &rarr; Completed) and progress
-            notes will appear here.
-          </ComingSoon>
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-bold text-ink">Work status</h2>
+            {statusError && (
+              <div className="mt-4">
+                <FormError message={statusError} />
+              </div>
+            )}
+            <label className="mt-4 block space-y-1.5 text-sm font-medium text-ink">
+              Progress note
+              <textarea
+                value={statusNote}
+                onChange={(event) => setStatusNote(event.target.value)}
+                rows={3}
+                maxLength={500}
+                className="w-full rounded-lg border border-line px-3 py-2 text-sm"
+                placeholder="Add a short progress update"
+              />
+            </label>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {request.status === 'Assigned' && (
+                <Button
+                  type="button"
+                  onClick={() => handleStatusUpdate('In Progress')}
+                  disabled={statusSaving}
+                >
+                  Start work
+                </Button>
+              )}
+              {request.status === 'In Progress' && (
+                <Button
+                  type="button"
+                  onClick={() => handleStatusUpdate('Completed')}
+                  disabled={statusSaving}
+                >
+                  Mark completed
+                </Button>
+              )}
+              {['Completed', 'Cancelled', 'Rejected'].includes(request.status) && (
+                <p className="text-sm text-muted">No status actions are available.</p>
+              )}
+            </div>
+          </section>
         )}
 
         {hasNotes && (

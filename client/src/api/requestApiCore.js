@@ -155,6 +155,41 @@ export function createRequestApi(client) {
       return response.data.request;
     },
 
+    async assignRequest(id, technicianId) {
+      const response = await client.post(`/requests/${id}/assign`, { technicianId });
+      if (response.data?.success !== true || !response.data.request) {
+        throw new Error('The server did not confirm the assignment.');
+      }
+      return response.data.request;
+    },
+
+    async reassignRequest(id, technicianId) {
+      const response = await client.post(`/requests/${id}/reassign`, { technicianId });
+      if (response.data?.success !== true || !response.data.request) {
+        throw new Error('The server did not confirm reassignment.');
+      }
+      return response.data.request;
+    },
+
+    async rejectRequest(id, reason) {
+      const response = await client.post(`/requests/${id}/reject`, { reason });
+      if (response.data?.success !== true || !response.data.request) {
+        throw new Error('The server did not confirm rejection.');
+      }
+      return response.data.request;
+    },
+
+    async updateRequestStatus(id, status, note) {
+      const response = await client.patch(`/requests/${id}/status`, {
+        status,
+        ...(note ? { note } : {}),
+      });
+      if (response.data?.success !== true || !response.data.request) {
+        throw new Error('The server did not confirm the status update.');
+      }
+      return response.data.request;
+    },
+
     async fetchRequestPhoto(id, photoUrl) {
       const targetUrl = photoUrl || `/requests/${id}/photo`;
       const normalizedPath = targetUrl.startsWith('/api/')

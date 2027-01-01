@@ -41,6 +41,21 @@ function createInitialMockStore() {
     role: 'student',
   };
 
+  const workers = [
+    {
+      id: 'mock-technician-1',
+      name: 'Kebede Tesfaye',
+      email: 'kebede.tech@aau.edu.et',
+      isActive: true,
+    },
+    {
+      id: 'mock-technician-2',
+      name: 'Sara Alem',
+      email: 'sara.tech@aau.edu.et',
+      isActive: true,
+    },
+  ];
+
   const photoBlobs = new Map([
     [
       '676f1a2b3c4d5e6f7a8b9c14',
@@ -272,6 +287,7 @@ function createInitialMockStore() {
     requester,
     requests,
     photoBlobs,
+    workers,
     nextSeq: 15,
   };
 }
@@ -480,6 +496,14 @@ export function createMockRequestsApi({
       return paginateItems(assigned, { page, limit });
     },
 
+    async listWorkers() {
+      await wait(delayMs);
+      return {
+        success: true,
+        workers: store.workers.map((worker) => ({ ...worker })),
+      };
+    },
+
     async getMyRequest(id) {
       const scenario = getScenario('details');
       await wait(scenario === 'loading' ? slowDelayMs : delayMs);
@@ -515,6 +539,130 @@ export function createMockRequestsApi({
         store.photoBlobs.get(id) ||
         createSampleSvgBlob(found.requestId, found.photo.originalName || 'Attached photo')
       );
+    },
+
+    async assignRequest(id, technicianId) {
+      await wait(delayMs);
+      const index = store.requests.findIndex((item) => item.id === id);
+      if (index === -1) {
+        throw makeHttpError(404, 'NOT_FOUND', 'Request not found');
+      }
+      const worker = store.workers.find((item) => item.id === technicianId && item.isActive);
+      if (!worker) {
+        throw makeHttpError(400, 'WORKER_NOT_FOUND', 'Select an active maintenance worker');
+      }
+      const existing = store.requests[index];
+      if (!['Submitted', 'Assigned'].includes(existing.status)) {
+        throw makeHttpError(409, 'INVALID_STATUS_TRANSITION', 'This request cannot be assigned');
+      }
+      const nowIso = new Date().toISOString();
+      const updated = {
+        ...existing,
+        status: 'Assigned',
+        assignedWorker: { id: worker.id, name: worker.name },
+        updatedAt: nowIso,
+        statusHistory: [
+          ...existing.statusHistory,
+          {
+            oldStatus: existing.status,
+            newStatus: 'Assigned',
+            changedBy: { id: 'mock-admin-1', name: 'Administrator', role: 'admin' },
+            changedAt: nowIso,
+          },
+        ],
+      };
+      store.requests[index] = updated;
+      return cloneDetail(updated);
+    },
+
+    async reassignRequest(id, technicianId) {
+      return this.assignRequest(id, technicianId);
+    },
+
+    async rejectRequest(id, reason) {
+      await wait(delayMs);
+      const index = store.requests.findIndex((item) => item.id === id);
+      if (index === -1) {
+        throw makeHttpError(404, 'NOT_FOUND', 'Request not found');
+      }
+      const existing = store.requests[index];
+      if (!['Submitted', 'Assigned'].includes(existing.status)) {
+        throw makeHttpError(409, 'INVALID_STATUS_TRANSITION', 'This request cannot be rejected');
+      }
+      const trimmedReason = String(reason || '').trim();
+      if (trimmedReason.length < 10 || trimmedReason.length > 500) {
+        throw makeHttpError(
+          400,
+          'VALIDATION_ERROR',
+          'Rejection reason must be 10 to 500 characters',
+          { reason: 'Rejection reason must be 10 to 500 characters' }
+        );
+      }
+      const nowIso = new Date().toISOString();
+      const updated = {
+        ...existing,
+        status: 'Rejected',
+        rejectionReason: trimmedReason,
+        updatedAt: nowIso,
+        statusHistory: [
+          ...existing.statusHistory,
+          {
+            oldStatus: existing.status,
+            newStatus: 'Rejected',
+            changedBy: { id: 'mock-admin-1', name: 'Administrator', role: 'admin' },
+            changedAt: nowIso,
+          },
+        ],
+      };
+      store.requests[index] = updated;
+      return cloneDetail(updated);
+    },
+
+    async updateRequestStatus(id, status, note) {
+      await wait(delayMs);
+      const index = store.requests.findIndex((item) => item.id === id);
+      if (index === -1) {
+        throw makeHttpError(404, 'NOT_FOUND', 'Request not found');
+      }
+      const existing = store.requests[index];
+      const allowed =
+        (existing.status === 'Assigned' && status === 'In Progress') ||
+        (existing.status === 'In Progress' && status === 'Completed');
+      if (!allowed) {
+        throw makeHttpError(
+          409,
+          'INVALID_STATUS_TRANSITION',
+          `Cannot change status from ${existing.status} to ${status}`
+        );
+      }
+      const nowIso = new Date().toISOString();
+      const updated = {
+        ...existing,
+        status,
+        notes: note
+          ? [
+              ...existing.notes,
+              {
+                id: `mock-note-${Date.now()}`,
+                text: String(note).trim(),
+                author: { id: 'mock-technician-1', name: 'Kebede Tesfaye' },
+                createdAt: nowIso,
+              },
+            ]
+          : existing.notes,
+        updatedAt: nowIso,
+        statusHistory: [
+          ...existing.statusHistory,
+          {
+            oldStatus: existing.status,
+            newStatus: status,
+            changedBy: { id: 'mock-technician-1', name: 'Kebede Tesfaye', role: 'technician' },
+            changedAt: nowIso,
+          },
+        ],
+      };
+      store.requests[index] = updated;
+      return cloneDetail(updated);
     },
 
     async editMyRequest(id, values, { removePhoto = false } = {}) {

@@ -53,3 +53,28 @@ export const cancelMyRequest = (...args) =>
   isMockEnabled('details')
     ? mockRequestsApi.cancelMyRequest(...args)
     : realRequestsApi.cancelMyRequest(...args);
+
+export const assignRequest = (...args) =>
+  isMockEnabled('details')
+    ? mockRequestsApi.assignRequest(...args)
+    : realRequestsApi.assignRequest(...args);
+
+export const reassignRequest = (...args) =>
+  isMockEnabled('details')
+    ? mockRequestsApi.reassignRequest(...args)
+    : realRequestsApi.reassignRequest(...args);
+
+export const rejectRequest = (...args) =>
+  isMockEnabled('details')
+    ? mockRequestsApi.rejectRequest(...args)
+    : realRequestsApi.rejectRequest(...args);
+
+export const updateRequestStatus = (...args) =>
+  isMockEnabled('details')
+    ? mockRequestsApi.updateRequestStatus(...args)
+    : realRequestsApi.updateRequestStatus(...args);
+
+export const listWorkers = (...args) =>
+  isMockEnabled('details')
+    ? mockRequestsApi.listWorkers(...args)
+    : Promise.resolve({ success: true, workers: [] });
