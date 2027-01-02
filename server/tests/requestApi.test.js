@@ -1006,6 +1006,51 @@ test('GET /api/requests/mine filters to the requester and paginates newest-first
 
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.body.requests, []);
+  assert.deepEqual(res.body.pagination, {
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+  });
+});
+
+test('GET /api/requests/mine rejects invalid pagination instead of normalizing it', async () => {
+  const invalidCases = [
+    [{ page: '0' }, 'page'],
+    [{ page: '-1' }, 'page'],
+    [{ page: 'abc' }, 'page'],
+    [{ page: '1.5' }, 'page'],
+    [{ limit: '0' }, 'limit'],
+    [{ limit: '-1' }, 'limit'],
+    [{ limit: '21' }, 'limit'],
+    [{ limit: 'abc' }, 'limit'],
+  ];
+
+  for (const [query, field] of invalidCases) {
+    let findCalled = false;
+    const handler = createGetMyRequestsHandler({
+      MaintenanceRequestModel: {
+        find() {
+          findCalled = true;
+          throw new Error('Invalid pagination should not query requests');
+        },
+      },
+    });
+    const res = createMockRes();
+
+    await handler(
+      { user: { _id: '676f1a2b3c4d5e6f7a8b9c01', role: 'student' }, query },
+      res,
+      (error) => {
+        throw error;
+      }
+    );
+
+    assert.equal(res.statusCode, 400, JSON.stringify(query));
+    assert.equal(res.body.code, 'VALIDATION_ERROR');
+    assert.ok(res.body.errors[field], JSON.stringify(query));
+    assert.equal(findCalled, false, JSON.stringify(query));
+  }
 });
 
 test('GET /api/requests/:id denies a requester viewing another user request', async () => {
@@ -1029,6 +1074,8 @@ test('GET /api/requests/:id denies a requester viewing another user request', as
   }, res, () => {});
 
   assert.equal(res.statusCode, 403);
+  assert.equal(res.body.code, 'FORBIDDEN');
+  assert.equal(res.body.message, 'You do not have permission for this action');
 });
 
 test('assignment API assigns a Submitted request to an active technician', async () => {
