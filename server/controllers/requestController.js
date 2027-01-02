@@ -1378,9 +1378,17 @@ export const cancelRequest = cancelRequestHandler();
 export const rejectRequest = rejectRequestHandler();
 export const updateRequestStatus = updateRequestStatusHandler();
 
+function parsePositiveInteger(value) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : null;
+}
+
 export function createGetMyRequestsHandler({
   MaintenanceRequestModel = MaintenanceRequest,
-  now = () => new Date(),
 } = {}) {
   return async function getMyRequests(req, res, next) {
     try {
@@ -1389,8 +1397,31 @@ export function createGetMyRequestsHandler({
         return;
       }
 
-      const page = Math.max(1, Number.parseInt(req.query?.page, 10) || 1);
-      const limit = Math.min(100, Math.max(1, Number.parseInt(req.query?.limit, 10) || 20));
+      const page = req.query?.page === undefined
+        ? 1
+        : parsePositiveInteger(req.query.page);
+      const limit = req.query?.limit === undefined
+        ? 20
+        : parsePositiveInteger(req.query.limit);
+      const errors = {};
+
+      if (page === null) {
+        errors.page = 'Page must be a positive integer';
+      }
+      if (limit === null || limit > 20) {
+        errors.limit = 'Limit must be an integer between 1 and 20';
+      }
+      if (
+        page !== null &&
+        limit !== null &&
+        !Number.isSafeInteger((page - 1) * limit)
+      ) {
+        errors.page = 'Page is too large';
+      }
+      if (Object.keys(errors).length > 0) {
+        return sendError(res, 400, 'VALIDATION_ERROR', 'Validation failed', errors);
+      }
+
       const query = MaintenanceRequestModel.find({ requester: requesterId })
         .sort({ createdAt: -1, _id: -1 })
         .skip((page - 1) * limit)
@@ -1445,7 +1476,7 @@ export function createGetRequestDetailHandler({
           res,
           403,
           'FORBIDDEN',
-          'You do not have permission to view this request'
+          'You do not have permission for this action'
         );
       }
 
